@@ -1,0 +1,135 @@
+``html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPIDERMEN 3D — Kamera Kepala, Jaring Lengket & Misi Kota</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="window.__threeLoadFailed = true;"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .hud-glass {
+      background: rgba(10, 16, 32, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.95), 0 8px 16px rgba(0, 0, 0, 0.38);
+    }
+
+    .btn-3d:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-3d:active,
+    .btn-3d.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.95), 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    #radar-canvas {
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      border: 2px solid rgba(56, 189, 248, 0.8);
+      background: rgba(10, 16, 32, 0.92);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 640px) {
+      #radar-canvas {
+        width: 134px;
+        height: 134px;
+      }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: translate(-50%, -50%) scale(0.88); opacity: 0.9; }
+      70% { transform: translate(-50%, -50%) scale(1.22); opacity: 0.25; }
+      100% { transform: translate(-50%, -50%) scale(1.28); opacity: 0; }
+    }
+
+    #web-lock-ring {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 2px solid #38bdf8;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 21;
+      opacity: 0;
+      transition: opacity 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+    }
+
+    #web-lock-ring.locked {
+      opacity: 1;
+      border-color: #22d3ee;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    @keyframes hitFlash {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 3px); }
+      50% { transform: translate(4px, -3px); }
+      75% { transform: translate(-3px, -2px); }
+    }
+
+    .shake-impact {
+      animation: hitFlash 0.18s linear;
+    }
+  </style>
+</head>
+<body>
+  <!-- Kanvas Utama 3D -->
+  <div id="canvas-wrap"></div>
+
+  <!-- Bidikan Tengah Layar & Indikator Jaring Lengket -->
+  <div id="center-crosshair" class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
+    <div class="w-4 h-4 rounded-full border border-sky-200/85 flex items-center justify-center">
+      <div id="crosshair-dot" class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.95)] transition-colors duration-100"></div>
+    </div>
+  </div>
+  <div id="web-lock-ring" …
